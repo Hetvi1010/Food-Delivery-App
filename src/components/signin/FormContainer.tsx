@@ -4,7 +4,7 @@ export default function FormContainer({
     children: React.ReactNode;
 }) {
     return (
-        <div className="min-h-screen bg-gradient-to-b from-orange-50 via-white to-white flex items-center justify-center">
+        <div className="min-h-screen bg-linear-to-b from-orange-50 via-white to-white flex items-center justify-center">
             <div className="grid w-full max-w-8xl grid-cols-1 lg:grid-cols-2 gap-26 px-12">
                 
                 {/* LEFT – IMAGE */}

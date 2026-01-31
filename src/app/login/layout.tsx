@@ -17,7 +17,7 @@ export default function LoginLayout({
     useEffect(() => {
         if (isAuthenticated) {
             if (hasCompletedOnboarding) {
-                router.push('/dashboard');
+                router.push('/app-pages/food-delivery');
             } else {
                 router.push('/onboarding');
             }

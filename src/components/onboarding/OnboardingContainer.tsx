@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import AppButton from '@/src/atoms/AppButton';
 import { useAuthStore } from '@/src/store/auth-store';
 import OnboardingSlide from './OnboardingSlide';
+import AppLoadingScreen from '@/src/atoms/AppLoadingScreen';
 
 const slides = [
     {
@@ -44,6 +45,7 @@ const variants = {
 export default function OnboardingContainer(): React.JSX.Element {
     const [index, setIndex] = useState(0);
     const [direction, setDirection] = useState(1);
+    const [loading, setLoading] = useState(false);
 
     const router = useRouter();
     const completeOnboarding = useAuthStore(
@@ -52,76 +54,94 @@ export default function OnboardingContainer(): React.JSX.Element {
 
     const isLast = index === slides.length - 1;
 
+    const finishOnboarding = () => {
+        completeOnboarding();
+        setLoading(true);
+
+        // Simulate app preparation
+        setTimeout(() => {
+            router.push('/app-pages/food-delivery');
+        }, 1200);
+    };
+
     return (
-        <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-white to-white flex items-center justify-center">
-            
-            {/* Decorative blobs */}
-            <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-orange-200/40 blur-3xl" />
-            <div className="absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-pink-200/40 blur-3xl" />
+        <>
+            {/* Loading Screen */}
+            <AnimatePresence>
+                {loading && <AppLoadingScreen />}
+            </AnimatePresence>
 
-            <div className="relative z-10 w-full max-w-md px-6 text-center">
-                <AnimatePresence
-                    initial={false}
-                    custom={direction}
-                    mode="wait"
-                >
-                    <motion.div
-                        key={index}
+            {/* Onboarding */}
+            <div className="relative min-h-screen overflow-hidden bg-linear-to-b from-orange-50 via-white to-white flex items-center justify-center">
+                
+                {/* Decorative blobs */}
+                <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-orange-200/40 blur-3xl" />
+                <div className="absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-pink-200/40 blur-3xl" />
+
+                <div className="relative z-10 w-full max-w-md px-6 text-center">
+                    <AnimatePresence
+                        initial={false}
                         custom={direction}
-                        variants={variants}
-                        initial="enter"
-                        animate="center"
-                        exit="exit"
-                        transition={{
-                            x: { type: 'spring', stiffness: 300, damping: 30 },
-                            opacity: { duration: 0.2 },
-                        }}
+                        mode="wait"
                     >
-                        <OnboardingSlide {...slides[index]} />
-                    </motion.div>
-                </AnimatePresence>
+                        <motion.div
+                            key={index}
+                            custom={direction}
+                            variants={variants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{
+                                x: {
+                                    type: 'spring',
+                                    stiffness: 300,
+                                    damping: 30,
+                                },
+                                opacity: { duration: 0.2 },
+                            }}
+                        >
+                            <OnboardingSlide {...slides[index]} />
+                        </motion.div>
+                    </AnimatePresence>
 
-                {/* Dots */}
-                <div className="flex justify-center gap-2 mt-8">
-                    {slides.map((_, i) => (
-                        <span
-                            key={i}
-                            className={`h-2.5 w-2.5 rounded-full transition-all ${
-                                i === index
-                                    ? 'bg-orange-500 scale-110'
-                                    : 'bg-gray-300'
-                            }`}
-                        />
-                    ))}
-                </div>
+                    {/* Dots */}
+                    <div className="flex justify-center gap-2 mt-8">
+                        {slides.map((_, i) => (
+                            <span
+                                key={i}
+                                className={`h-2.5 w-2.5 rounded-full transition-all ${
+                                    i === index
+                                        ? 'bg-orange-500 scale-110'
+                                        : 'bg-gray-300'
+                                }`}
+                            />
+                        ))}
+                    </div>
 
-                {/* Actions */}
-                <div className="mt-10 space-y-4">
-                    <AppButton
-                        onClick={() => {
-                            if (!isLast) {
-                                setDirection(1); // 👉 NEXT
-                                setIndex(index + 1);
-                            } else {
-                                completeOnboarding();
-                                router.push('/dashboard');
-                            }
-                        }}
-                    >
-                        {isLast ? 'GET STARTED' : 'NEXT'}
-                    </AppButton>
+                    {/* Actions */}
+                    <div className="mt-10 space-y-4">
+                        <AppButton
+                            onClick={() => {
+                                if (!isLast) {
+                                    setDirection(1);
+                                    setIndex(index + 1);
+                                } else {
+                                    finishOnboarding();
+                                }
+                            }}
+                        >
+                            {isLast ? 'GET STARTED' : 'NEXT'}
+                        </AppButton>
 
-                    <button
-                        className="text-sm text-gray-400 hover:text-gray-600 transition"
-                        onClick={() => {
-                            completeOnboarding();
-                            router.push('/dashboard');
-                        }}
-                    >
-                        Skip
-                    </button>
+                        <button
+                            className="text-sm text-gray-400 hover:text-gray-600 transition"
+                            onClick={finishOnboarding}
+                        >
+                            Skip
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 }
